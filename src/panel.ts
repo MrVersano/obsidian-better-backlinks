@@ -476,7 +476,14 @@ export class BacklinksPanel extends Component implements HoverParent {
 			evt.preventDefault();
 			const href = link.dataset.href ?? link.getAttr("href") ?? "";
 			void this.app.workspace.openLinkText(href, card.source.file.path, Keymap.isModEvent(evt));
+			return;
 		}
+
+		const excerpt = el.closest<HTMLElement>(".better-backlinks-jump");
+		if (!excerpt || evt.defaultPrevented || !el.doc.getSelection()?.isCollapsed) return;
+		if (el.closest("a, button, input, label, select, textarea, [role=button], .internal-embed")) return;
+		const first = card.mentionFor(excerpt);
+		if (first) void openMention(this.app, card.source, this.target, first, evt);
 	}
 
 	private onHover(evt: MouseEvent) {
@@ -557,7 +564,7 @@ class Card extends Component {
 		});
 		this.registerDomEvent(this.titleEl, "click", (evt) => {
 			evt.preventDefault();
-			void this.panel.app.workspace.getLeaf(Keymap.isModEvent(evt)).openFile(this.source.file);
+			void this.openFirstMention(evt);
 		});
 	}
 
@@ -656,6 +663,28 @@ class Card extends Component {
 		this.applyExpanded();
 	}
 
+	private async openFirstMention(evt: MouseEvent) {
+		const { app } = this.panel;
+		const source = this.source;
+		const target = this.panel.getTarget();
+		if (target) {
+			// A collapsed task card may not have rendered yet, and the first
+			// link in the file need not belong to a visible task.
+			const rendered = this.bodyEl.querySelector<HTMLElement>(".better-backlinks-jump");
+			let mention = rendered && this.mentionFor(rendered);
+			if (!mention && (source.kind === "task" || source.kind === "unlinked")) {
+				const excerpts = await loadExcerpts(app, source, target, {
+					includeCompletedTasks: this.panel.plugin.settings.showCompletedTasks,
+				});
+				mention = excerpts[0]?.excerpt.mentions[0];
+			} else {
+				mention ??= source.mentions[0] ?? source.unlinked?.[0];
+			}
+			if (mention) return openMention(app, source, target, mention, evt);
+		}
+		await app.workspace.getLeaf(Keymap.isModEvent(evt)).openFile(source.file);
+	}
+
 	mentionFor(el: HTMLElement): Mention | undefined {
 		return this.mentionByEl.get(el);
 	}
@@ -748,6 +777,11 @@ class Card extends Component {
 			const excerptEl = fragment.createDiv({ cls: "better-backlinks-excerpt markdown-rendered" });
 			await MarkdownRenderer.render(this.panel.app, excerpt.markdown, excerptEl, source.file.path, component);
 			this.decorate(excerptEl, excerpt, kind, target);
+			const first = excerpt.mentions[0];
+			if (first) {
+				excerptEl.addClass("better-backlinks-jump");
+				this.mentionByEl.set(excerptEl, first);
+			}
 		}
 		if (source.created && excerpts.length === 0 && source.propertyMentions.length === 0) {
 			fragment.createDiv({ cls: "better-backlinks-empty", text: "Empty note" });

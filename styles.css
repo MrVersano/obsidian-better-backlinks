@@ -233,6 +233,10 @@
 	color: var(--text-normal);
 }
 
+.better-backlinks-excerpt.better-backlinks-jump {
+	cursor: var(--cursor-link);
+}
+
 .better-backlinks-excerpt + .better-backlinks-excerpt {
 	margin-top: 10px;
 	padding-top: 10px;
