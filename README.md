@@ -87,7 +87,8 @@ Everything takes its colours and fonts from your theme, in light and dark mode.
 
 ## Using it
 
-- **Click a card's title** to open that note. Cmd/Ctrl-click opens it in a new tab.
+- **Click a card's title** to jump to its first body mention, or just open the note if there is none.
+- **Click the text around a mention** to jump to the first mention in that excerpt. Cmd/Ctrl-click opens it in a new tab.
 - **Click a highlighted link** to jump to that exact spot in the source note. The link is selected and briefly flashes so you can find it.
 - **Click a highlighted property link** to open the source note with that property flashing.
 - **Tick a checkbox** in an excerpt to update the task in the source note. Apart from **Link** on unlinked mentions, this is the only change the plugin makes to your notes.
