@@ -28,7 +28,7 @@ The name must appear as a whole word, in any case, so a note called `Joe` matche
 
 ### Unlinked mentions
 
-An **Unlinked mentions** group lists notes that write this note's name as plain text without linking it. For example, "Planning to do x on 2026-09-24 in the evening" appears under the daily note `2026-09-24`. Each card shows the block around the mention, with the text marked by a dashed underline. The cards start collapsed.
+An **Unlinked mentions** group lists notes that write this note's filename or any of its aliases as plain text without linking it. For example, "Planning to do x on 2026-09-24 in the evening" appears under the daily note `2026-09-24`. Each card shows the block around the mention, with the text marked by a dashed underline. The cards start collapsed.
 
 - **Link** after a mention turns that text into a link: `2026-09-24` becomes `[[2026-09-24]]`. Text cased differently from the note's name keeps its wording as the link's display text, so `project atlas` becomes `[[Project Atlas|project atlas]]`. Links follow your vault's link settings (wikilinks or Markdown links, and the path format).
 - **Link all** on a card links every mention in that note.
@@ -120,7 +120,7 @@ Better Backlinks works on desktop and mobile and needs Obsidian 1.7.2 or later.
 | Show in Reading view | On | Shows the bottom section in Reading view too. |
 | Include links in properties | On | Counts links in a note's properties as backlinks. Turn it off to count links in the note body only. |
 | Include title matches | On | Shows notes whose title contains this note's name, even without a link. |
-| Show unlinked mentions | On | Lists notes that mention this note's name as plain text, with buttons to link them. |
+| Show unlinked mentions | On | Lists notes that mention this note's filename or aliases as plain text, with buttons to link them. |
 | Show everything in one list | Off | Combines backlinks, notes created on the day or week, and unlinked mentions into one list, with one card per note. |
 
 **Tasks**
@@ -162,7 +162,7 @@ Better Backlinks works entirely inside your vault and makes no network requests.
 
 - **Backlinks** come from Obsidian's own link index, plus the text of each linking note, read to show its excerpt and, when the Tasks group is on, to find its related tasks.
 - **Title matches** and **notes created on a day or week** go through the list of your notes, using their names, properties and file dates.
-- **Unlinked mentions** read your notes' text to find this note's name written without a link.
+- **Unlinked mentions** read your notes' text to find this note's filename or aliases written without a link.
 
 Only those last three go through your whole vault, and only while they're turned on. With **Include title matches** and **Show unlinked mentions** off (and the daily and weekly groups left off), the plugin reads only the notes that link to the one you're viewing. Nothing is stored outside the plugin's own settings file.
 

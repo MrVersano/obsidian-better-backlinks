@@ -12,15 +12,21 @@ const SKIPPED_SECTIONS = new Set(["code", "yaml", "html", "math"]);
 const SKIPPED_INLINE = /`[^`\n]+`|\b[a-z][a-z0-9+.-]*:\/\/[^\s<>)\]]+|%%[\s\S]*?%%|\$[^$\n]+\$/gi;
 
 /**
- * Every place `name` appears in `text` as a whole word (any case) outside
+ * Every place a name appears in `text` as a whole word (any case) outside
  * existing links, embeds, tags, frontmatter, code, URLs, comments and math.
  * Each mention's displayText is the text exactly as written.
  */
-export function findUnlinkedMentions(text: string, cache: CachedMetadata, name: string): Mention[] {
-	const pattern = namePattern(name, "giu");
-	if (!pattern) return [];
+export function findUnlinkedMentions(text: string, cache: CachedMetadata, names: readonly string[]): Mention[] {
+	const uniqueNames = [...new Set(names.map((name) => name.trim()).filter(Boolean))];
+	const patterns = uniqueNames
+		.map((name) => ({ name, pattern: namePattern(name, "giu") }))
+		.filter((entry): entry is { name: string; pattern: RegExp } => entry.pattern !== null)
+		.sort((a, b) => [...b.name].length - [...a.name].length);
+	if (patterns.length === 0) return [];
 	// Cheap rejection for the vast majority of notes.
-	if (!text.toLocaleLowerCase().includes(name.trim().toLocaleLowerCase())) return [];
+	const lowerText = text.toLocaleLowerCase();
+	if (!uniqueNames.some((name) => lowerText.includes(name.toLocaleLowerCase()))) return [];
+	const pattern = new RegExp(patterns.map((candidate) => candidate.pattern.source).join("|"), "giu");
 
 	const skipped: [number, number][] = [];
 	for (const item of [...(cache.links ?? []), ...(cache.embeds ?? []), ...(cache.tags ?? [])]) {
