@@ -83,7 +83,7 @@ export class BetterBacklinksSettingTab extends PluginSettingTab {
 			},
 			{
 				name: "Show unlinked mentions",
-				desc: "List notes that mention this note's name as plain text without linking it, in a group below the backlinks, with a button to turn each mention into a link.",
+				desc: "List notes that mention this note's filename or aliases as plain text without linking it, in a group below the backlinks, with a button to turn each mention into a link.",
 				control: { type: "toggle", key: "showUnlinkedMentions" },
 			},
 			{

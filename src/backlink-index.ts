@@ -1,7 +1,15 @@
 // Finds which notes link to the current note, and loads their excerpts.
 // Uses only the public metadataCache API; no DOM.
 
-import { getLinkpath, moment, type App, type FrontmatterLinkCache, type Pos, type TFile } from "obsidian";
+import {
+	getLinkpath,
+	moment,
+	parseFrontMatterAliases,
+	type App,
+	type FrontmatterLinkCache,
+	type Pos,
+	type TFile,
+} from "obsidian";
 import { isExcluded, type Exclusions } from "./exclusions";
 import { createdAt, type CreatedAt, type MomentFn, type Period } from "./periodic-notes";
 
@@ -162,7 +170,7 @@ export async function findUnlinked(app: App, file: TFile, target: TFile): Promis
 	const cache = app.metadataCache.getFileCache(file);
 	if (!cache || file === target) return null;
 	const text = await app.vault.cachedRead(file);
-	const mentions = findUnlinkedMentions(text, cache, target.basename);
+	const mentions = findUnlinkedMentions(text, cache, targetNames(app, target));
 	if (mentions.length === 0) return null;
 	return { kind: "unlinked", file, mentions, targetEmbeds: [], propertyMentions: [], titleMatch: null };
 }
@@ -223,7 +231,7 @@ export async function loadExcerpts(
 	}
 	if (source.kind === "unlinked" || source.unlinked?.length) {
 		// Find the mentions again in the text being rendered, in case it changed since the scan.
-		const mentions = findUnlinkedMentions(text, cache, target.basename);
+		const mentions = findUnlinkedMentions(text, cache, targetNames(app, target));
 		for (const excerpt of extractExcerpts(text, cache, mentions, [], { markMentions: true })) {
 			excerpts.push({ excerpt, kind: "unlinked" });
 		}
@@ -233,6 +241,12 @@ export async function loadExcerpts(
 		if (start) excerpts.push({ excerpt: start, kind: "created" });
 	}
 	return excerpts;
+}
+
+function targetNames(app: App, target: TFile): string[] {
+	const aliases = parseFrontMatterAliases(app.metadataCache.getFileCache(target)?.frontmatter);
+	const names = [target.basename, ...(aliases ?? [])];
+	return [...new Map(names.map((name) => [name.trim().toLocaleLowerCase(), name.trim()])).values()].filter(Boolean);
 }
 
 /** True when `linktext` (as written in `sourcePath`) resolves to `target`. */
